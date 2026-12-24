@@ -17,9 +17,9 @@
   "build": {
     "appId": "com.masoud.library",
     "win": {
+      "icon": "build/icon.ico",
       "target": [
-        "nsis",
-        "portable"
+        "nsis"
       ]
     },
     "nsis": {

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { showSystemToast } from "@/components/CustomToasts";
@@ -27,7 +27,7 @@ export default function PwaGuard({ children }: { children: React.ReactNode }) {
       
       const isStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || 
                                (window.navigator as any).standalone === true ||
-                               isElectronProtocol || isElectronPreload || isElectronUrlParam || isElectronUA || isElectronSaved;
+                               isElectronProtocol || isElectronPreload || isElectronUrlParam || isElectronUA || isElectronSaved || (typeof window !== "undefined" && localStorage.getItem("allow_browser_mode") === "true");
       setIsStandalone(isStandaloneMode);
     };
 
@@ -75,7 +75,7 @@ export default function PwaGuard({ children }: { children: React.ReactNode }) {
   }
 
   // If already installed and opened as app, render children normally
-  if (isStandalone || pathname === '/contact') {
+  if (isStandalone || pathname === '/contact' || pathname === '/login' || pathname === '/setup' || pathname === '/download') {
     return <>{children}</>;
   }
 
@@ -104,19 +104,22 @@ export default function PwaGuard({ children }: { children: React.ReactNode }) {
         </p>
 
         <div className="space-y-3">
-          {/* Temporary Redirect Button */}
+          <button
+            onClick={() => {
+              localStorage.setItem('allow_browser_mode', 'true');
+              setIsStandalone(true);
+            }}
+            className="w-full flex items-center justify-center gap-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-95 cursor-pointer"
+          >
+            الدخول وفتح النظام في المتصفح
+          </button>
           <a
-            href="https://google.com" 
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full flex items-center justify-center gap-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-95"
+            href="/download"
+            className="w-full flex items-center justify-center gap-3 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-700 font-bold py-3.5 px-6 rounded-xl transition-all active:scale-95"
           >
             <Download className="w-5 h-5" />
-            الذهاب لصفحة التحميلات
+            صفحة تحميل التطبيقات
           </a>
-          <p className="text-xs text-gray-500 mt-2">
-            * سيتم نقلك إلى الموقع المخصص لتحميل التطبيقات الآمنة
-          </p>
         </div>
 
         {/* iOS Instructions Panel */}
